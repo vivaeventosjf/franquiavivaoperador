@@ -378,6 +378,12 @@ function agregar(meta, todosOsLeads, de, ate) {
        do nome do conjunto (PAG01, PAG02), e "conjuntos" mostra esse cruzamento
        para conferir qual conjunto leva a qual página. */
     paginas: porPagina(leads, todosOsLeads),
+    /* Contagens cruzadas por campanha, praça, criativo, página e situação.
+       Serve aos relatórios consolidados, que precisam do resultado de cada
+       praça por fase e por peça. Só UTMs e respostas de múltipla escolha,
+       nunca dado pessoal. */
+    cruzado: cruzar(leads, ['campanha', 'praca', 'criativo', 'pagina', 'status',
+      'classe', 'etapa', 'fase_perdeu', 'territorio']),
     /* Todos os eventos que a conta registrou no periodo, por nome. Serve para
        conferir se o evento certo esta sendo lido. */
     eventos_meta: somarEventos(meta)
@@ -442,6 +448,19 @@ function agrupar(meta, leads, chave) {
       custo_classe_a: divisao(m.gasto, a)
     };
   }).sort(function (x, y) { return y.gasto - x.gasto; });
+}
+
+function cruzar(leads, chaves) {
+  const fora = {};
+  leads.forEach(function (l) {
+    const k = chaves.map(function (c) { return l[c] || ''; }).join('');
+    fora[k] = (fora[k] || 0) + 1;
+  });
+  return Object.keys(fora).map(function (k) {
+    const linha = { n: fora[k] };
+    k.split('').forEach(function (v, i) { linha[chaves[i]] = v; });
+    return linha;
+  });
 }
 
 function cidadesPorPraca(leads) {
